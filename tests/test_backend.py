@@ -32,6 +32,12 @@ class BackendTest(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_websocket_rejects_bad_model(self):
+        from starlette.websockets import WebSocketDisconnect
+        with self.assertRaises(WebSocketDisconnect):
+            with self.client.websocket_connect("/ws/detect?model=bad"):
+                pass
+
     def test_detect_rejects_bad_model_name(self):
         response = self.client.post(
             "/api/detect/image?model=unknown",

@@ -30,8 +30,15 @@ class YoloPipeline:
         self.model = YOLO(str(weights_path))
 
     def predict(self, image_path: Path) -> list[Detection]:
+        return self._run(str(image_path))
+
+    def predict_array(self, bgr_image) -> list[Detection]:
+        """Detect on an in-memory BGR frame (webcam)."""
+        return self._run(bgr_image)
+
+    def _run(self, source) -> list[Detection]:
         results = self.model.predict(
-            source=str(image_path),
+            source=source,
             conf=self.confidence_threshold,
             iou=0.45,
             imgsz=self.image_size,

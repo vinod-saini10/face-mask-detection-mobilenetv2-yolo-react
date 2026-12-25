@@ -16,7 +16,8 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import (FastAPI, File, HTTPException, Query, UploadFile,
+                     WebSocket, WebSocketDisconnect)
 from fastapi.middleware.cors import CORSMiddleware
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -181,3 +182,49 @@ async def detect_image(
                 "results": results}
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+@app.websocket("/ws/detect")
+async def detect_websocket(websocket: WebSocket,
+                           model: str = "yolo",
+                           confidence: float = 0.25) -> None:
+    """Live webcam: client sends JPEG frames, server returns detections."""
+    if model not in {"yolo", "mobilenet"}:
+        await websocket.close(code=1008)
+        return
+    await websocket.accept()
+    try:
+        pipeline = _get_pipeline(model, confidence)
+    except HTTPException as error:
+        await websocket.send_json({"error": error.detail})
+        await websocket.close(code=1011)
+        return
+    import cv2
+    import numpy as np
+
+    try:
+        while True:
+            data = await websocket.receive_bytes()
+            frame = cv2.imdecode(np.frombuffer(data, dtype=np.uint8),
+                                 cv2.IMREAD_COLOR)
+            if frame is None:
+                await websocket.send_json({"error": "Invalid frame."})
+                continue
+            started = time.perf_counter()
+            with _lock:
+                detections = pipeline.predict_array(frame)
+            counts = {c["name"]: 0 for c in CLASSES}
+            for detection in detections:
+                counts[detection.class_name] += 1
+            await websocket.send_json({
+                "model": model,
+                "frame_width": int(frame.shape[1]),
+                "frame_height": int(frame.shape[0]),
+                "detections": [d.to_dict() for d in detections],
+                "counts": counts,
+                "total_faces": len(detections),
+                "latency_ms": round(
+                    (time.perf_counter() - started) * 1000, 2),
+            })
+    except WebSocketDisconnect:
+        pass

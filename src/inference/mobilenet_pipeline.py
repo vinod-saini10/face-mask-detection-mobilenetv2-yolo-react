@@ -84,12 +84,16 @@ class MobileNetPipeline:
             raise ValueError(f"Unknown detector: {detector!r}")
 
     def predict(self, image_path: Path) -> list[Detection]:
+        bgr = self._cv2.imread(str(image_path))
+        if bgr is None:
+            raise ValueError(f"Could not read image: {image_path}")
+        return self.predict_array(bgr)
+
+    def predict_array(self, bgr) -> list[Detection]:
+        """Detect on an in-memory BGR frame (webcam)."""
         from PIL import Image
 
         cv2, torch = self._cv2, self._torch
-        bgr = cv2.imread(str(image_path))
-        if bgr is None:
-            raise ValueError(f"Could not read image: {image_path}")
         height, width = bgr.shape[:2]
         if self.detector_kind == "yunet":
             self.face_detector.setInputSize((width, height))

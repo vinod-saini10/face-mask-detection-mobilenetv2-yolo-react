@@ -186,6 +186,139 @@ function ImageDetection() {
   );
 }
 
+
+function LiveWebcam() {
+  const videoRef = useRef(null);
+  const overlayRef = useRef(null);
+  const streamRef = useRef(null);
+  const socketRef = useRef(null);
+  const timerRef = useRef(null);
+  const waitingRef = useRef(false);
+  const [running, setRunning] = useState(false);
+  const [model, setModel] = useState("yolo");
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState(null);
+
+  function drawBoxes(message) {
+    const video = videoRef.current;
+    const canvas = overlayRef.current;
+    if (!video || !canvas) return;
+    canvas.width = video.clientWidth;
+    canvas.height = video.clientHeight;
+    const scaleX = canvas.width / message.frame_width;
+    const scaleY = canvas.height / message.frame_height;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 3;
+    ctx.font = "bold 15px sans-serif";
+    for (const d of message.detections) {
+      const info = CLASS_INFO[d.class];
+      const x = d.x1 * scaleX, y = d.y1 * scaleY;
+      const w = (d.x2 - d.x1) * scaleX, h = (d.y2 - d.y1) * scaleY;
+      ctx.strokeStyle = info.color;
+      ctx.strokeRect(x, y, w, h);
+      const text = `${info.label} ${(d.confidence * 100).toFixed(0)}%`;
+      ctx.fillStyle = info.color;
+      ctx.fillRect(x, Math.max(0, y - 22), ctx.measureText(text).width + 8, 22);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(text, x + 4, Math.max(15, y - 6));
+    }
+  }
+
+  async function start() {
+    setError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 640, height: 480 }, audio: false,
+      });
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+
+      const socket = new WebSocket(
+        `${API_URL.replace("http", "ws")}/ws/detect?model=${model}` +
+          "&confidence=0.25");
+      socketRef.current = socket;
+      socket.onmessage = (event) => {
+        waitingRef.current = false;
+        const message = JSON.parse(event.data);
+        if (message.error) { setError(message.error); return; }
+        drawBoxes(message);
+        setStats(message);
+      };
+      socket.onerror = () =>
+        setError("WebSocket failed. Is the backend running on port 8000?");
+
+      const capture = document.createElement("canvas");
+      timerRef.current = setInterval(() => {
+        const video = videoRef.current;
+        if (!video || socket.readyState !== WebSocket.OPEN ||
+            waitingRef.current || video.videoWidth === 0) return;
+        capture.width = video.videoWidth;
+        capture.height = video.videoHeight;
+        capture.getContext("2d").drawImage(video, 0, 0);
+        capture.toBlob((blob) => {
+          if (blob && socket.readyState === WebSocket.OPEN) {
+            waitingRef.current = true;
+            socket.send(blob);
+          }
+        }, "image/jpeg", 0.7);
+      }, 120);
+      setRunning(true);
+    } catch (err) {
+      setError(`Camera error: ${err.message}. Allow camera permission ` +
+        "in the browser, then try again.");
+    }
+  }
+
+  function stop() {
+    clearInterval(timerRef.current);
+    socketRef.current?.close();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    setRunning(false);
+    setStats(null);
+    const canvas = overlayRef.current;
+    canvas?.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  useEffect(() => stop, []);
+
+  return (
+    <section>
+      <div className="controls">
+        <label>
+          Model
+          <select value={model} disabled={running}
+                  onChange={(e) => setModel(e.target.value)}>
+            <option value="yolo">YOLO11n (recommended)</option>
+            <option value="mobilenet">YuNet + MobileNetV2</option>
+          </select>
+        </label>
+        {running ? (
+          <button className="primary" onClick={stop}>Stop camera</button>
+        ) : (
+          <button className="primary" onClick={start}>Start camera</button>
+        )}
+        {stats && (
+          <span>
+            {stats.total_faces} faces · {stats.latency_ms} ms/frame ·{" "}
+            {Object.entries(stats.counts)
+              .map(([name, n]) => `${CLASS_INFO[name].label}: ${n}`)
+              .join(" · ")}
+          </span>
+        )}
+      </div>
+      {error && <p className="notice error">{error}</p>}
+      <div className="webcam-wrap">
+        <video ref={videoRef} playsInline muted />
+        <canvas ref={overlayRef} className="webcam-overlay" />
+      </div>
+      <p>Frames go only to your local backend (127.0.0.1:8000).
+         Nothing is recorded or uploaded.</p>
+    </section>
+  );
+}
+
 const BENCHMARK_ROWS = [
   ["Macro F1", "0.332", "0.725"],
   ["With-mask F1", "0.444", "0.927"],
@@ -277,12 +410,7 @@ export default function App() {
 
         {section === "Image Detection" && <ImageDetection />}
 
-        {section === "Live Webcam" && (
-          <p className="notice">
-            Live webcam detection is the next phase. It will stream frames
-            to the same FastAPI backend over WebSocket.
-          </p>
-        )}
+        {section === "Live Webcam" && <LiveWebcam />}
 
         {section === "Model Comparison" && (
           <>

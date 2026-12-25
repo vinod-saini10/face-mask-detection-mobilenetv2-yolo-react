@@ -108,3 +108,10 @@ button.primary:disabled { background: #334155; cursor: not-allowed; }
 }
 .data-table th { background: #1e293b; }
 a { color: #93c5fd; }
+
+.webcam-wrap { position: relative; max-width: 720px; }
+.webcam-wrap video { width: 100%; border-radius: 12px; display: block; }
+.webcam-overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}

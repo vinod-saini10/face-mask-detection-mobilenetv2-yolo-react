@@ -9,7 +9,7 @@ It compares two independent deep-learning approaches on the same held-out test d
 | **A — Two-stage** | Face detection → face crop → MobileNetV2 classification | Classification quality per face |
 | **B — One-stage** | YOLO object detection | End-to-end speed and localization |
 
-> Status: Phase 3 code complete — 70/15/15 split, MobileNetV2 face crops, YOLO dataset with `data.yaml`, and augmentation policy. Run `scripts/run_phase3.ps1` on your laptop with the Kaggle zip in Downloads. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results. Setup: [docs/SETUP.md](docs/SETUP.md) · Dataset: [docs/DATASET.md](docs/DATASET.md).
+> Status: Phase 3 complete on the training laptop (853 images, 4,072 faces). Phase 4 MobileNetV2 training code is ready: run `scripts/run_phase4.ps1`. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results. Setup: [docs/SETUP.md](docs/SETUP.md) · Dataset: [docs/DATASET.md](docs/DATASET.md).
 
 ## Planned features
 

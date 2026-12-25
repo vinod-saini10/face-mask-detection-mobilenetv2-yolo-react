@@ -34,3 +34,51 @@ reports/mobilenetv2/test_metrics.json
 
 Test metrics include accuracy, macro F1, per-class precision/recall/F1,
 and the confusion matrix. Weights stay local and are not committed.
+
+
+## Phase 5 — YOLO
+
+One command on the Windows laptop (RTX 3050):
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\run_phase5.ps1
+```
+
+First run installs Ultralytics and downloads the pretrained nano detector
+(`yolo11n.pt`, about 5 MB). Then it trains and tests automatically.
+
+How training works:
+
+1. **Data:** the Phase 3 YOLO split — 597 train / 128 val / 128 test full
+   images with normalized boxes, fixed classes
+   `0 with_mask, 1 without_mask, 2 incorrect_mask`. Labels are validated
+   (class ids and coordinates) before training starts.
+2. **Settings:** image size 640, batch size 8, max 100 epochs, early
+   stopping patience 15, seed 42, mosaic augmentation with a clean final
+   10 epochs, mild copy-paste (0.1) to help the rare incorrect-mask class.
+3. **Best checkpoint** (`best.pt` by validation fitness) is copied to
+   `weights/yolo_best.pt`.
+
+Outputs:
+
+```text
+weights/yolo_best.pt
+reports/yolo/training_summary.json
+reports/yolo/test_metrics.json
+reports/yolo/train/   (curves, confusion matrix, sample predictions)
+reports/yolo/test/    (test-split plots)
+```
+
+Test metrics are detection metrics — precision, recall, mAP@50,
+mAP@50-95, per-class AP. They are **not** directly comparable with
+MobileNetV2 classification accuracy; Phase 6 benchmarks both complete
+pipelines on the same held-out images. Weights stay local and are not
+committed.
+
+### Phase 4 verified result (for reference)
+
+MobileNetV2, early stopping at epoch 25, best val macro F1 0.878.
+Held-out test (605 crops): accuracy 0.939, macro F1 0.762,
+incorrect-mask precision 0.306 / recall 0.688 — the model over-predicts
+the rare incorrect-mask class.

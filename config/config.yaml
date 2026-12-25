@@ -25,6 +25,7 @@ mobilenet:
   weights_path: "weights/mobilenetv2_best.pth"
 
 yolo:
+  base_model: "yolo11n.pt"  # pretrained nano detector, fine-tuned in Phase 5
   image_size: 640
   batch_size: 8
   epochs: 100

@@ -77,6 +77,29 @@ Download the FMLD annotations with:
 python scripts\prepare_dataset.py --download-fmld-annotations
 ```
 
+## Phase 3 — Make the training data (one command)
+
+Keep the zip in your **Downloads** folder. Do not move it. Do not unzip it.
+
+In PowerShell, inside the project folder:
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\run_phase3.ps1
+```
+
+The script finds the newest zip in Downloads, arranges it, and creates:
+
+```text
+data/processed/classification/train|val|test/with_mask|without_mask|incorrect_mask/*.jpg
+data/processed/yolo/train|val|test/images + labels, and data.yaml
+data/metadata/split_manifest.csv
+data/metadata/generation_report.json
+```
+
+Split is 70% train, 15% validation, 15% test, by image, so faces from
+one image never leak into two splits. Send Juno a photo of the summary.
+
 ## Rules
 
 - Never commit dataset images, zips, or weights to GitHub (`.gitignore`

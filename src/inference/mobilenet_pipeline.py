@@ -52,6 +52,12 @@ class MobileNetPipeline:
         self.model.load_state_dict(checkpoint["state_dict"])
         self.model.eval()
         self.transform = build_eval_transforms()
+        if not hasattr(cv2, "CascadeClassifier"):
+            raise RuntimeError(
+                "This OpenCV version has no Haar CascadeClassifier. "
+                "Install OpenCV 4.x: pip install "
+                "\"opencv-python-headless>=4.9,<5.0\""
+            )
         cascade_path = (Path(cv2.data.haarcascades)
                         / "haarcascade_frontalface_default.xml")
         self.face_detector = cv2.CascadeClassifier(str(cascade_path))

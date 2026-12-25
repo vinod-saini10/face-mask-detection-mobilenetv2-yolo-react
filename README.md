@@ -9,7 +9,7 @@ It compares two independent deep-learning approaches on the same held-out test d
 | **A — Two-stage** | Face detection → face crop → MobileNetV2 classification | Classification quality per face |
 | **B — One-stage** | YOLO object detection | End-to-end speed and localization |
 
-> Status: in development. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results.
+> Status: Phase 1 complete — project setup, config, FastAPI status API, and React dashboard shell. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results. Setup: [docs/SETUP.md](docs/SETUP.md).
 
 ## Planned features
 
@@ -22,7 +22,7 @@ It compares two independent deep-learning approaches on the same held-out test d
 
 ## Technology stack
 
-- **Frontend:** React, Vite, Tailwind CSS
+- **Frontend:** React, Vite
 - **Backend API:** FastAPI, WebSocket streaming for webcam inference
 - **Deep learning:** Python, PyTorch, Torchvision, Ultralytics YOLO, MobileNetV2
 - **Computer vision:** OpenCV, NumPy, Pillow

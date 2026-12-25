@@ -1,0 +1,16 @@
+# Fixed everywhere: training, inference, evaluation, and the React UI.
+# Do not reorder. Do not rely on alphabetical folder order.
+classes:
+  0: with_mask
+  1: without_mask
+  2: incorrect_mask
+
+display_names:
+  with_mask: "With Mask"
+  without_mask: "Without Mask"
+  incorrect_mask: "Incorrect Mask"
+
+colors:
+  with_mask: "#16a34a"
+  without_mask: "#dc2626"
+  incorrect_mask: "#f97316"

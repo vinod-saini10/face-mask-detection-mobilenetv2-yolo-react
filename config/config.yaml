@@ -1,0 +1,44 @@
+project:
+  name: "FaceMask AI Studio"
+  seed: 42
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_metadata: "data/metadata"
+  weights_dir: "weights"
+  reports_dir: "reports"
+
+dataset:
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+mobilenet:
+  image_size: 224
+  batch_size: 32
+  epochs: 30
+  learning_rate: 0.0003
+  optimizer: "AdamW"
+  weights_path: "weights/mobilenetv2_best.pth"
+
+yolo:
+  image_size: 640
+  batch_size: 8
+  epochs: 100
+  patience: 15
+  pretrained: true
+  weights_path: "weights/yolo_best.pt"
+
+inference:
+  confidence_threshold: 0.50
+  device: "auto"   # auto = CUDA when available, otherwise CPU
+
+backend:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"

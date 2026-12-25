@@ -10,6 +10,8 @@ node_modules/
 dist/
 .env
 .env.*
+!.env.example
+!frontend/.env.example
 
 # Data and model weights (kept out of Git)
 data/raw/

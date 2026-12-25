@@ -57,16 +57,16 @@ def main() -> int:
         json.dumps(report, indent=2), encoding="utf-8")
 
     lines = [
-        "# Phase 6 Benchmark — MobileNetV2+Haar vs YOLO",
+        "# Phase 6 Benchmark — MobileNetV2+YuNet vs YOLO",
         "",
         f"Held-out test: {len(image_paths)} images, confidence "
         f"{CONFIDENCE_THRESHOLD}, IoU >= 0.5 matching, median latency "
         "over 3 repeats.",
         "",
-        "| Metric | MobileNetV2+Haar | YOLO11n |",
+        "| Metric | MobileNetV2+YuNet | YOLO11n |",
         "|---|---|---|",
     ]
-    a, b = results["mobilenetv2_haar"], results["yolo11n"]
+    a, b = results["mobilenetv2_yunet"], results["yolo11n"]
     rows = [
         ("Macro F1", a["macro_f1"], b["macro_f1"]),
         ("With-mask F1", a["per_class"]["with_mask"]["f1"],

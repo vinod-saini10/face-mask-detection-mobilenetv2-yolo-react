@@ -11,6 +11,10 @@ if (-not (Test-Path ".venv")) {
 }
 & .\.venv\Scripts\python.exe -m pip install "ultralytics>=8.2,<9.0" "opencv-python-headless>=4.9,<5.0" Pillow PyYAML
 
+if (-not (Test-Path "weights\face_detection_yunet_2023mar.onnx")) {
+    Write-Host "Downloading YuNet face detector model (small)..."
+    Invoke-WebRequest -Uri "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx" -OutFile "weights\face_detection_yunet_2023mar.onnx"
+}
 & .\.venv\Scripts\python.exe scripts\run_benchmark.py
 if ($LASTEXITCODE -ne 0) { throw "Benchmark failed - see the error above." }
 

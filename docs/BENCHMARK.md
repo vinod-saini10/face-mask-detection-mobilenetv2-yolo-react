@@ -16,8 +16,9 @@ comparable. Phase 6 runs both complete pipelines end-to-end on the same
 
 ## Method
 
-- **Pipeline A:** OpenCV Haar face detection → 15%-margin crop (same as
-  training) → MobileNetV2 classification.
+- **Pipeline A:** YuNet face detection (OpenCV DNN) → 15%-margin crop
+  (same as training) → MobileNetV2 classification. Haar cascade is kept
+  as a baseline option (`detector="haar"`).
 - **Pipeline B:** YOLO11n detection.
 - Same confidence threshold (0.25) for both.
 - Predictions matched to ground-truth boxes by IoU >= 0.5, greedy by
@@ -45,3 +46,12 @@ is: **benchmark required — no verified winner yet.**
 reports/benchmark/benchmark.json
 reports/benchmark/benchmark.md
 ```
+
+## First run note (Haar baseline)
+
+The first Phase 6 run used Haar for Pipeline A: macro F1 0.018, only 7 of
+605 faces matched, 36.9 FPS. YOLO scored macro F1 0.725 at 55.2 FPS.
+Haar fails on masked and small faces in this dataset, so that result
+measures the Haar detector, not the MobileNetV2 classifier (which scored
+macro F1 0.762 on pre-cropped faces). The benchmark therefore re-runs
+Pipeline A with YuNet before a final recommendation is recorded.

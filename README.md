@@ -212,6 +212,18 @@ powershell -ExecutionPolicy Bypass -File scripts\run_phase9.ps1
 
 Open <http://127.0.0.1:5173> · Swagger <http://127.0.0.1:8000/docs>
 
+Manual short commands (two terminals):
+
+```powershell
+# Terminal 1 — backend, from inside the backend folder
+cd backend
+python run.py
+
+# Terminal 2 — frontend, from inside the frontend folder
+cd frontend
+npm run dev
+```
+
 ### Reproduce from scratch
 
 | Step | Script | Does |

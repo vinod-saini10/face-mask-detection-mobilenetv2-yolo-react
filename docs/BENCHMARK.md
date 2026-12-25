@@ -37,8 +37,7 @@ comparable. Phase 6 runs both complete pipelines end-to-end on the same
 3. If still close, FPS decides.
 
 The report also names the best-accuracy and best-speed models separately,
-with trade-offs stated. Until this benchmark has run, the honest status
-is: **benchmark required — no verified winner yet.**
+with trade-offs stated.
 
 ## Outputs
 
@@ -55,3 +54,26 @@ Haar fails on masked and small faces in this dataset, so that result
 measures the Haar detector, not the MobileNetV2 classifier (which scored
 macro F1 0.762 on pre-cropped faces). The benchmark therefore re-runs
 Pipeline A with YuNet before a final recommendation is recorded.
+
+## Verified result (RTX 3050, 128 test images, 605 faces)
+
+| Metric | MobileNetV2+YuNet | YOLO11n |
+|---|---|---|
+| Macro F1 | 0.332 | **0.725** |
+| With-mask F1 | 0.444 | **0.927** |
+| Without-mask F1 | 0.420 | **0.749** |
+| Incorrect-mask F1 | 0.132 | **0.500** |
+| Incorrect-mask recall | 0.375 | **0.438** |
+| Faces matched | 227 / 605 | **546 / 605** |
+| Mean matched IoU | 0.581 | **0.834** |
+| Median latency | 28.3 ms | **17.9 ms** |
+| FPS | 35.4 | **55.8** |
+
+**Recommended model: YOLO11n** — best accuracy and best speed. The
+two-stage pipeline is limited by face detection on masked/small faces
+(YuNet matched 227 faces; Haar only 7) and by the classifier
+over-predicting the rare incorrect-mask class (69 false positives).
+MobileNetV2 remains a strong crop classifier (macro F1 0.762 on
+pre-cropped faces), but end-to-end on full images YOLO is the better
+system for this dataset. More incorrect-mask data is the highest-value
+improvement for both.

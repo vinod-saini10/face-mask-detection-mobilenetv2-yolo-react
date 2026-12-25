@@ -115,3 +115,51 @@ a { color: #93c5fd; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none;
 }
+
+.hero {
+  display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding: 24px; border-radius: 16px; margin-bottom: 8px;
+  background: linear-gradient(135deg, #172554, #14532d);
+  border: 1px solid #1d4ed8;
+}
+.hero h3 { margin: 0 0 6px; font-size: 22px; }
+.hero p { margin: 0 0 16px; color: #bfdbfe; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+button.ghost {
+  background: transparent; color: #e2e8f0; border: 1px solid #475569;
+  border-radius: 10px; padding: 10px 16px; cursor: pointer; font-size: 15px;
+}
+button.ghost:hover { border-color: #93c5fd; }
+button.ghost.small { padding: 6px 12px; font-size: 13px; }
+.health-box { display: grid; gap: 8px; align-content: start; justify-items: start; }
+.pulse { width: 12px; height: 12px; border-radius: 50%; }
+.pulse.ok { background: #22c55e; animation: pulse 1.6s infinite; }
+.pulse.bad { background: #dc2626; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
+  70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+.card.clickable {
+  text-align: left; color: inherit; font: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.card.clickable:hover { transform: translateY(-3px); border-color: #3b82f6; }
+.card-hint { color: #60a5fa !important; font-size: 13px !important; }
+.panels {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px; margin-top: 4px;
+}
+.panel {
+  padding: 20px; border-radius: 14px; background: #1e293b;
+  border: 1px solid #334155;
+}
+.panel h3 { margin-top: 0; }
+.bar-row {
+  display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px;
+  align-items: center; margin: 10px 0; font-size: 13px;
+}
+.bar-track { height: 12px; border-radius: 6px; background: #0f172a; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; animation: grow 1s ease; }
+@keyframes grow { from { width: 0; } }
+.panel-note { color: #94a3b8; font-size: 13px; }

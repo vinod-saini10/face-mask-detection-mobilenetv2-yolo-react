@@ -326,6 +326,136 @@ function LiveWebcam() {
   );
 }
 
+
+function Dashboard({ status, goTo }) {
+  const [ping, setPing] = useState(null);
+  const [checking, setChecking] = useState(false);
+
+  async function checkBackend() {
+    setChecking(true);
+    const started = performance.now();
+    try {
+      const response = await fetch(`${API_URL}/health`);
+      setPing(response.ok ? Math.round(performance.now() - started) : -1);
+    } catch {
+      setPing(-1);
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  useEffect(() => { checkBackend(); }, []);
+
+  const bars = [
+    ["YOLO11n macro F1", 72.5, "#22c55e", "0.725"],
+    ["MobileNetV2+YuNet macro F1", 33.2, "#3b82f6", "0.332"],
+    ["YOLO11n speed", 55.8, "#22c55e", "55.8 FPS"],
+    ["MobileNetV2+YuNet speed", 35.4, "#3b82f6", "35.4 FPS"],
+  ];
+  const dataset = [
+    ["With Mask", 3232, "#16a34a"],
+    ["Without Mask", 717, "#dc2626"],
+    ["Incorrect Mask", 123, "#f97316"],
+  ];
+
+  return (
+    <>
+      <div className="hero">
+        <div>
+          <h3>YOLO11n is the verified winner ★</h3>
+          <p>Macro F1 0.725 · 55.8 FPS · 546 of 605 test faces found</p>
+          <div className="hero-actions">
+            <button className="primary" onClick={() => goTo("Live Webcam")}>
+              ▶ Try live webcam
+            </button>
+            <button className="ghost"
+                    onClick={() => goTo("Image Detection")}>
+              Upload an image
+            </button>
+            <button className="ghost"
+                    onClick={() => goTo("Model Comparison")}>
+              See comparison
+            </button>
+          </div>
+        </div>
+        <div className="health-box">
+          <span className={ping !== null && ping >= 0 ? "pulse ok" : "pulse bad"} />
+          <strong>
+            {ping === null ? "Checking backend..."
+              : ping >= 0 ? `Backend online · ${ping} ms`
+              : "Backend offline"}
+          </strong>
+          <button className="ghost small" disabled={checking}
+                  onClick={checkBackend}>
+            {checking ? "Checking..." : "↻ Check again"}
+          </button>
+        </div>
+      </div>
+
+      <div className="cards">
+        {Object.values(CLASS_INFO).map((item) => (
+          <button className="card clickable" key={item.label}
+                  onClick={() => goTo("Image Detection")}>
+            <span>
+              <span className="dot" style={{ background: item.color }} />{" "}
+              {item.label}
+            </span>
+            <span className="card-hint">Detect in an image →</span>
+          </button>
+        ))}
+      </div>
+
+      {status && (
+        <div className="cards">
+          {status.models.map((model) => (
+            <button className="card clickable" key={model.id}
+                    onClick={() => goTo("Model Comparison")}>
+              <strong>{model.name}{model.recommended ? " ★" : ""}</strong>
+              <span>{model.available ? "● Ready" :
+                "Model not available on this machine"}</span>
+              <span className="card-hint">Compare models →</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="panels">
+        <div className="panel">
+          <h3>Benchmark at a glance</h3>
+          {bars.map(([label, value, color, display]) => (
+            <div className="bar-row" key={label}>
+              <span>{label}</span>
+              <div className="bar-track">
+                <div className="bar-fill"
+                     style={{ width: `${value}%`, background: color }} />
+              </div>
+              <strong>{display}</strong>
+            </div>
+          ))}
+        </div>
+        <div className="panel">
+          <h3>Dataset faces (4,072)</h3>
+          {dataset.map(([label, count, color]) => (
+            <div className="bar-row" key={label}>
+              <span>{label}</span>
+              <div className="bar-track">
+                <div className="bar-fill"
+                     style={{ width: `${(count / 4072) * 100}%`,
+                              background: color }} />
+              </div>
+              <strong>{count.toLocaleString()}</strong>
+            </div>
+          ))}
+          <p className="panel-note">
+            Incorrect-mask data is very small — that class is the weakest
+            for both models.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
 const BENCHMARK_ROWS = [
   ["Macro F1", "0.332", "0.725"],
   ["With-mask F1", "0.444", "0.927"],
@@ -381,38 +511,7 @@ export default function App() {
         )}
 
         {section === "Dashboard" && (
-          <>
-            <div className="cards">
-              {Object.values(CLASS_INFO).map((item) => (
-                <div className="card" key={item.label}>
-                  <span>
-                    <span className="dot" style={{ background: item.color }} />{" "}
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-            {status && (
-              <>
-                <div className="cards">
-                  {status.models.map((model) => (
-                    <div className="card" key={model.id}>
-                      <strong>
-                        {model.name}
-                        {model.recommended ? " ★" : ""}
-                      </strong>
-                      <span>
-                        {model.available
-                          ? "Ready"
-                          : "Model not available on this machine"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="notice">{status.message}</p>
-              </>
-            )}
-          </>
+          <Dashboard status={status} goTo={setSection} />
         )}
 
         {section === "Image Detection" && <ImageDetection />}

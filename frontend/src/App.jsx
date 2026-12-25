@@ -196,6 +196,7 @@ function LiveWebcam() {
   const waitingRef = useRef(false);
   const [running, setRunning] = useState(false);
   const [model, setModel] = useState("yolo");
+  const [confidence, setConfidence] = useState(0.25);
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(null);
 
@@ -237,7 +238,7 @@ function LiveWebcam() {
 
       const socket = new WebSocket(
         `${API_URL.replace("http", "ws")}/ws/detect?model=${model}` +
-          "&confidence=0.25");
+          `&confidence=${confidence}`);
       socketRef.current = socket;
       socket.onmessage = (event) => {
         waitingRef.current = false;
@@ -293,6 +294,12 @@ function LiveWebcam() {
             <option value="yolo">YOLO11n (recommended)</option>
             <option value="mobilenet">YuNet + MobileNetV2</option>
           </select>
+        </label>
+        <label>
+          Confidence: {confidence.toFixed(2)}
+          <input type="range" min="0.05" max="0.60" step="0.05"
+                 value={confidence} disabled={running}
+                 onChange={(e) => setConfidence(Number(e.target.value))} />
         </label>
         {running ? (
           <button className="primary" onClick={stop}>Stop camera</button>

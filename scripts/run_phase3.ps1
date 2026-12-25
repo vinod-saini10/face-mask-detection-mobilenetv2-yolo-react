@@ -6,13 +6,17 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
-# Find the newest zip in Downloads
+# Find the zip: first in data\, then project folder, then Downloads
 $downloads = Join-Path $env:USERPROFILE "Downloads"
-$zip = Get-ChildItem $downloads -Filter *.zip |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object -First 1
+$zip = $null
+foreach ($folder in @("data", ".", $downloads)) {
+    $zip = Get-ChildItem $folder -Filter *.zip -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($zip) { break }
+}
 if (-not $zip) {
-    Write-Host "No zip found in Downloads. Download the Kaggle dataset first."
+    Write-Host "No zip found. Put archive.zip in the data folder or Downloads."
     exit 1
 }
 Write-Host "Using zip: $($zip.FullName)"

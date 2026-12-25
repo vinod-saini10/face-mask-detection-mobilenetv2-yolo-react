@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / React
+node_modules/
+dist/
+.env
+.env.*
+
+# Data and model weights (kept out of Git)
+data/raw/
+data/interim/
+data/processed/
+weights/*.pth
+weights/*.pt
+weights/*.onnx
+*.pth
+*.pt
+*.onnx
+
+# Training and experiment outputs
+runs/
+reports/generated/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

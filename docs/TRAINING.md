@@ -82,3 +82,15 @@ MobileNetV2, early stopping at epoch 25, best val macro F1 0.878.
 Held-out test (605 crops): accuracy 0.939, macro F1 0.762,
 incorrect-mask precision 0.306 / recall 0.688 — the model over-predicts
 the rare incorrect-mask class.
+
+
+### Phase 5 verified result
+
+YOLO11n fine-tune, early stopping at epoch 63 (best epoch 48),
+training time 1,683 seconds on the RTX 3050. Validation (516 faces):
+mAP@50 0.890, mAP@50-95 0.628. Held-out test (128 images, 605 faces):
+precision 0.814, recall 0.676, mAP@50 0.739, mAP@50-95 0.486;
+per-class AP@50 — with_mask 0.953, without_mask 0.780,
+incorrect_mask 0.485 (recall 0.438, only 16 test faces). The
+incorrect-mask class is the weak point for both pipelines, which points
+to more incorrect-mask data as the highest-value improvement.

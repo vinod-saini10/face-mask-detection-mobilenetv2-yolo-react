@@ -1,15 +1,13 @@
 # Data
 
-Dataset files are **not** committed to Git. Phase 2 will document each source
-dataset, its licence, and attribution here before any download is used.
+Dataset files are **not** committed to Git.
 
-Planned layout (created locally, git-ignored):
+**Where to download and how the data is arranged:**
+see [docs/DATASET.md](../docs/DATASET.md).
 
-```text
-data/
-  raw/          original downloads, unchanged
-  interim/      extracted images, converted annotations
-  processed/    classification crops + YOLO detection format
-  metadata/     dataset_metadata.csv, class_distribution.csv,
-                duplicate_report.csv, invalid_images.csv
-```
+Short version:
+
+1. Download the Kaggle Face Mask Detection zip (853 images, 3 classes).
+2. Run `python scripts/prepare_dataset.py --kaggle-zip <path-to-zip>`.
+3. Images and XML annotations land in `data/raw/kaggle_face_mask/`,
+   and audit reports land in `data/metadata/`.

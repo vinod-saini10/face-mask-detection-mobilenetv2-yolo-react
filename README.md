@@ -9,7 +9,7 @@ It compares two independent deep-learning approaches on the same held-out test d
 | **A — Two-stage** | Face detection → face crop → MobileNetV2 classification | Classification quality per face |
 | **B — One-stage** | YOLO object detection | End-to-end speed and localization |
 
-> Status: Phase 1 complete — project setup, config, FastAPI status API, and React dashboard shell. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results. Setup: [docs/SETUP.md](docs/SETUP.md).
+> Status: Phase 2 complete — dataset sources checked, download/arrange script, validation, duplicate detection, and VOC-to-YOLO conversion. No trained weights or benchmark metrics are claimed yet. The better model will be selected only from verified evaluation results. Setup: [docs/SETUP.md](docs/SETUP.md) · Dataset: [docs/DATASET.md](docs/DATASET.md).
 
 ## Planned features
 
